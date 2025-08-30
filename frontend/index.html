@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GemAI - RFP Processor</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      :root {
+        --primary: #6e3bff;
+        --secondary: #8c5cff;
+        --accent: #00d5ff;
+        --dark: #1a1a2e;
+        --darker: #121223;
+        --light: #f0f5ff;
+        --success: #00e6a9;
+      }
+
+      body {
+        background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        color: var(--light);
+        overflow-x: hidden;
+      }
+
+      .container {
+        background: linear-gradient(
+          145deg,
+          rgba(42, 39, 80, 0.8),
+          rgba(30, 27, 64, 0.8)
+        );
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        width: 90%;
+        max-width: 800px;
+        padding: 40px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(110, 59, 255, 0.2);
+        z-index: 1;
+      }
+
+      .container::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          circle at center,
+          transparent 30%,
+          rgba(110, 59, 255, 0.1) 50%,
+          transparent 70%
+        );
+        animation: pulse 15s infinite linear;
+        z-index: -1;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      h1 {
+        color: var(--light);
+        margin-bottom: 15px;
+        font-weight: 700;
+        font-size: 2.5rem;
+        background: linear-gradient(90deg, var(--accent), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 15px rgba(0, 213, 255, 0.3);
+      }
+
+      .tagline {
+        color: #a3a9ff;
+        margin-bottom: 30px;
+        font-size: 1.1rem;
+        font-weight: 300;
+      }
+
+      .download-section,
+      .input-section {
+        margin-bottom: 30px;
+        padding: 25px;
+        border-radius: 15px;
+        background: rgba(26, 26, 46, 0.6);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(110, 59, 255, 0.2);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s ease;
+      }
+
+      .download-section::before,
+      .input-section::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.8s ease;
+      }
+
+      .download-section.active::before,
+      .input-section.active::before {
+        transform: scaleX(1);
+      }
+
+      .input-section {
+        display: none;
+      }
+
+      h2 {
+        color: var(--light);
+        margin-bottom: 20px;
+        font-weight: 600;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      h2 i {
+        color: var(--accent);
+      }
+
+      .progress-container {
+        width: 100%;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        margin: 25px 0;
+        overflow: hidden;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 10px;
+        transition: width 0.5s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .progress-bar::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.4),
+          transparent
+        );
+        animation: shimmer 2s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+
+      .progress-text {
+        font-size: 1rem;
+        color: #a3a9ff;
+        margin-bottom: 20px;
+        font-weight: 300;
+      }
+
+      .btn {
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        color: white;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 50px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 5px 15px rgba(110, 59, 255, 0.4);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: 0.5s;
+        z-index: 1;
+      }
+
+      .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(110, 59, 255, 0.6);
+      }
+
+      .btn:hover::before {
+        left: 100%;
+      }
+
+      .btn:disabled {
+        background: linear-gradient(90deg, #555, #777);
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .btn:disabled::before {
+        display: none;
+      }
+
+      textarea {
+        width: 100%;
+        height: 130px;
+        padding: 18px;
+        border: none;
+        border-radius: 12px;
+        resize: vertical;
+        font-size: 16px;
+        margin-bottom: 25px;
+        background: rgba(26, 26, 46, 0.6);
+        color: var(--light);
+        border: 1px solid rgba(110, 59, 255, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 15px rgba(0, 213, 255, 0.3);
+      }
+
+      .message {
+        padding: 18px;
+        border-radius: 12px;
+        margin: 20px 0;
+        display: none;
+        animation: fadeIn 0.5s ease;
+        text-align: center;
+      }
+
+      .success {
+        background: rgba(0, 230, 169, 0.15);
+        color: var(--success);
+        border: 1px solid rgba(0, 230, 169, 0.3);
+        box-shadow: 0 0 15px rgba(0, 230, 169, 0.2);
+      }
+
+      .output {
+        background: rgba(26, 26, 46, 0.8);
+        border: 1px solid rgba(110, 59, 255, 0.3);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: left;
+        margin-top: 25px;
+        display: none;
+        max-height: 500px;
+        overflow-y: auto;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .output-section {
+        margin-bottom: 25px;
+      }
+
+      .output-section h3 {
+        color: var(--accent);
+        margin-bottom: 15px;
+        font-size: 1.2rem;
+        border-bottom: 1px solid rgba(110, 59, 255, 0.3);
+        padding-bottom: 8px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+        background: rgba(26, 26, 46, 0.5);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      th,
+      td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      th {
+        background-color: rgba(110, 59, 255, 0.2);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      tr:hover {
+        background-color: rgba(110, 59, 255, 0.1);
+      }
+
+      .loader {
+        display: none;
+        width: 50px;
+        height: 50px;
+        margin: 25px auto;
+        position: relative;
+      }
+
+      .loader::before,
+      .loader::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        border: 3px solid transparent;
+        border-top-color: var(--accent);
+        animation: spin 1.5s linear infinite;
+      }
+
+      .loader::before {
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+      }
+
+      .loader::after {
+        top: 5px;
+        left: 5px;
+        right: 5px;
+        bottom: 5px;
+        border-top-color: var(--secondary);
+        animation: spin 2s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .particle {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: rgba(110, 59, 255, 0.7);
+        border-radius: 50%;
+        animation: float 15s infinite linear;
+      }
+
+      @keyframes float {
+        0% {
+          transform: translateY(100vh) translateX(0);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-100px) translateX(50px);
+          opacity: 0;
+        }
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .ai-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        box-shadow: 0 0 15px rgba(110, 59, 255, 0.5);
+      }
+
+      .download-complete-btn {
+        background: linear-gradient(90deg, var(--success), #00c897);
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 25px;
+        }
+
+        h1 {
+          font-size: 2rem;
+        }
+
+        .download-section,
+        .input-section {
+          padding: 20px;
+        }
+
+        th,
+        td {
+          padding: 8px 10px;
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+      <div class="ai-badge">GEN AI POWERED</div>
+      <h1>GemAI RFP Processor</h1>
+      <p class="tagline">
+        Download, analyze, and extract insights from RFPs with AI-powered
+        precision
+      </p>
+
+      <div class="download-section" id="downloadSection">
+        <h2><i class="fas fa-cloud-download-alt"></i> Step 1: Download RFPs</h2>
+        <button id="downloadBtn" class="btn">
+          <i class="fas fa-download"></i> Download All RFPs
+        </button>
+
+        <div class="progress-container">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="progress-text" id="progressText">
+          Ready to download RFP database
+        </div>
+
+        <div id="downloadComplete" class="message success">
+          <i class="fas fa-check-circle"></i> Download complete! You can now
+          proceed to the next step.
+        </div>
+      </div>
+
+      <div class="input-section" id="inputSection">
+        <h2><i class="fas fa-terminal"></i> Step 2: Enter Your Prompt</h2>
+        <textarea
+          id="userPrompt"
+          placeholder="Describe what information you need from the RFPs..."
+        ></textarea>
+        <button id="processBtn" class="btn">
+          <i class="fas fa-cogs"></i> Process with AI
+        </button>
+
+        <div class="loader" id="loader"></div>
+
+        <div class="output" id="output">
+          <!-- Tabular output will be inserted here -->
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const downloadBtn = document.getElementById("downloadBtn");
+        const progressBar = document.getElementById("progressBar");
+        const progressText = document.getElementById("progressText");
+        const downloadComplete = document.getElementById("downloadComplete");
+        const inputSection = document.getElementById("inputSection");
+        const downloadSection = document.getElementById("downloadSection");
+        const userPrompt = document.getElementById("userPrompt");
+        const processBtn = document.getElementById("processBtn");
+        const output = document.getElementById("output");
+        const loader = document.getElementById("loader");
+
+        // Create background particles
+        createParticles();
+
+        // Simulate download process
+        downloadBtn.addEventListener("click", async function () {
+          // Disable the button
+          downloadBtn.disabled = true;
+          downloadBtn.innerHTML =
+            '<i class="fas fa-sync fa-spin"></i> Downloading...';
+          downloadSection.classList.add("active");
+
+          progressText.textContent = "Starting download...";
+          progressBar.style.width = "10%";
+
+          try {
+            // Call Flask backend
+            const res = await fetch("/download", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ start_page: 1, max_pages: 2 }), // you can pass values here
+            });
+
+            const data = await res.json();
+            if (data.status === "success") {
+              progressBar.style.width = "100%";
+              progressText.textContent = "Download complete!";
+              downloadComplete.style.display = "block";
+
+              // Reset button to indicate completion
+              downloadBtn.disabled = false;
+              downloadBtn.innerHTML =
+                '<i class="fas fa-check"></i> Download Complete';
+              downloadBtn.classList.add("download-complete-btn");
+
+              // Show input section
+              setTimeout(() => {
+                inputSection.style.display = "block";
+                setTimeout(() => inputSection.classList.add("active"), 100);
+              }, 1000);
+            } else {
+              throw new Error(data.message || "Download failed");
+            }
+          } catch (err) {
+            progressText.textContent = "❌ Error: " + err.message;
+            downloadBtn.disabled = false;
+            downloadBtn.innerHTML =
+              '<i class="fas fa-download"></i> Retry Download';
+          }
+        });
+
+        // Process the user prompt
+        processBtn.addEventListener("click", async function () {
+          const query = document.getElementById("userPrompt").value.trim();
+          if (!query) {
+            alert("Please enter a query first!");
+            return;
+          }
+
+          processBtn.disabled = true;
+          processBtn.innerHTML =
+            '<i class="fas fa-sync fa-spin"></i> Processing...';
+
+          try {
+            const res = await fetch("/process", {
+              method: "POST",
+              body: new URLSearchParams({ query: query }),
+            });
+
+            const data = await res.json();
+
+            if (data.status === "success") {
+              const docs = data.result;
+              if (docs.length === 0) {
+                output.innerHTML = `<p>No relevant documents found.</p>`;
+              } else {
+                // Build table dynamically
+                let table = `
+      <table>
+        <tr>
+          <th>File</th>
+          <th>Keywords</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Status</th>
+          <th>Days Left</th>
+          <th>Scope of Work</th>
+          <th>AI Summary</th>
+        </tr>
+    `;
+
+                docs.forEach((doc) => {
+                  table += `
+        <tr>
+          <td>${doc.file}</td>
+          <td>${doc.keywords}</td>
+          <td>${doc.start_date || "-"}</td>
+          <td>${doc.end_date || "-"}</td>
+          <td>${doc.status}</td>
+          <td>${doc.days_left !== null ? doc.days_left : "-"}</td>
+          <td>${doc.sow}</td>
+          <td>${doc.llm_response || "-"}</td>
+          <td><a href="/getfile/${doc.file}" download>⬇️ Download</a></td>
+        </tr>
+      `;
+                });
+
+                table += "</table>";
+                //                 table += `
+                //   </table>
+                //   <br>
+                //   <a href="http://localhost:5000/getfile/${doc.file}" download>
+                //     ⬇️ Download PDF
+                //   </a>
+                // `;
+                output.innerHTML = table;
+                output.style.display = "block";
+              }
+            }
+
+            processBtn.disabled = false;
+            processBtn.innerHTML =
+              '<i class="fas fa-cogs"></i> Process with AI';
+          } catch (err) {
+            document.getElementById(
+              "output"
+            ).innerHTML = `<p style="color:red;">❌ Error: ${err.message}</p>`;
+            processBtn.disabled = false;
+            processBtn.innerHTML =
+              '<i class="fas fa-cogs"></i> Retry Processing';
+          }
+        });
+
+        // Create background particles
+        function createParticles() {
+          const particlesContainer = document.getElementById("particles");
+          const particleCount = 40;
+
+          for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement("div");
+            particle.classList.add("particle");
+
+            // Random properties
+            const size = Math.random() * 3 + 1;
+            const posX = Math.random() * 100;
+            const delay = Math.random() * 15;
+            const duration = 15 + Math.random() * 10;
+            const alpha = 0.2 + Math.random() * 0.5;
+
+            // Set styles
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${posX}vw`;
+            particle.style.background = `rgba(110, 59, 255, ${alpha})`;
+            particle.style.animationDelay = `${delay}s`;
+            particle.style.animationDuration = `${duration}s`;
+
+            particlesContainer.appendChild(particle);
+          }
+        }
+
+        // Generate tabular output instead of JSON
+        function generateTabularOutput(prompt) {
+          // Clear previous output
+          output.innerHTML = "";
+
+          // Create analysis section
+          const analysisSection = document.createElement("div");
+          analysisSection.className = "output-section";
+          analysisSection.innerHTML = `
+                    <h3><i class="fas fa-chart-pie"></i> Analysis Summary</h3>
+                    <table>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                        <tr>
+                            <td>Total RFPs Processed</td>
+                            <td>47</td>
+                        </tr>
+                        <tr>
+                            <td>Average Budget</td>
+                            <td>$42,500</td>
+                        </tr>
+                        <tr>
+                            <td>Most Common Category</td>
+                            <td>Web Development</td>
+                        </tr>
+                        <tr>
+                            <td>Emerging Trend</td>
+                            <td>AI Integration</td>
+                        </tr>
+                    </table>
+                `;
+          output.appendChild(analysisSection);
+
+          // Create recommendations section
+          const recommendationsSection = document.createElement("div");
+          recommendationsSection.className = "output-section";
+          recommendationsSection.innerHTML = `
+                    <h3><i class="fas fa-lightbulb"></i> Recommendations by Category</h3>
+                    <table>
+                        <tr>
+                            <th>Category</th>
+                            <th>Average Budget</th>
+                            <th>Timeline</th>
+                            <th>Key Technologies</th>
+                        </tr>
+                        <tr>
+                            <td>Web Development</td>
+                            <td>$38,000 - $45,000</td>
+                            <td>3-4 months</td>
+                            <td>React, Node.js, MongoDB</td>
+                        </tr>
+                        <tr>
+                            <td>Mobile Apps</td>
+                            <td>$52,000 - $68,000</td>
+                            <td>5-6 months</td>
+                            <td>React Native, Firebase, Redux</td>
+                        </tr>
+                        <tr>
+                            <td>Cloud Infrastructure</td>
+                            <td>$35,000 - $48,000</td>
+                            <td>2-3 months</td>
+                            <td>AWS, Docker, Kubernetes</td>
+                        </tr>
+                    </table>
+                `;
+          output.appendChild(recommendationsSection);
+
+          // Create requirements section
+          const requirementsSection = document.createElement("div");
+          requirementsSection.className = "output-section";
+          requirementsSection.innerHTML = `
+                    <h3><i class="fas fa-tasks"></i> Common Requirements</h3>
+                    <table>
+                        <tr>
+                            <th>Requirement</th>
+                            <th>Frequency</th>
+                            <th>Importance</th>
+                        </tr>
+                        <tr>
+                            <td>Responsive Design</td>
+                            <td>92% of RFPs</td>
+                            <td>High</td>
+                        </tr>
+                        <tr>
+                            <td>SEO Optimization</td>
+                            <td>85% of RFPs</td>
+                            <td>High</td>
+                        </tr>
+                        <tr>
+                            <td>API Integration</td>
+                            <td>78% of RFPs</td>
+                            <td>Medium</td>
+                        </tr>
+                        <tr>
+                            <td>User Authentication</td>
+                            <td>74% of RFPs</td>
+                            <td>High</td>
+                        </tr>
+                    </table>
+                `;
+          output.appendChild(requirementsSection);
+
+          // Create summary section
+          const summarySection = document.createElement("div");
+          summarySection.className = "output-section";
+          summarySection.innerHTML = `
+                    <h3><i class="fas fa-clipboard-check"></i> Project Summary</h3>
+                    <table>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                        <tr>
+                            <td>Estimated Total Value</td>
+                            <td>$1.8M - $2.4M</td>
+                        </tr>
+                        <tr>
+                            <td>Most Requested Feature</td>
+                            <td>User Authentication</td>
+                        </tr>
+                        <tr>
+                            <td>Average Project Duration</td>
+                            <td>3.5 months</td>
+                        </tr>
+                        <tr>
+                            <td>AI Integration Requests</td>
+                            <td>Increased by 42% YoY</td>
+                        </tr>
+                    </table>
+                `;
+          output.appendChild(summarySection);
+
+          // Add prompt reference
+          const promptRef = document.createElement("p");
+          promptRef.style.color = "#a3a9ff";
+          promptRef.style.marginTop = "20px";
+          promptRef.style.fontSize = "0.9rem";
+          promptRef.innerHTML = `<i class="fas fa-quote-left"></i> Generated for: "${prompt}"`;
+          output.appendChild(promptRef);
+        }
+      });
+    </script>
+  </body>
+</html>

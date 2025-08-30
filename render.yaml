@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: gemai-rfp-processor
+    env: python
+    plan: free # change if you need more resources
+    buildCommand: |
+      pip install -r requirements.txt
+    startCommand: |
+      gunicorn backend.app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
